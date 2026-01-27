@@ -1,0 +1,322 @@
+[
+  {
+    "hypothesisId": "HYP_IGNITION_FAULT",
+    "causeCluster": "ignition_fault",
+    "mechanism": "incomplete_combustion",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_MISFIRE_IGN_001", "A8_MISFIRE_IGN_007"],
+    "activationCriteria": {
+      "symptomGroups": ["misfire_idle", "misfire_under_load", "rough_idle", "hesitation_accel"],
+      "operatingStates": ["idle", "heavy_load", "accel_tip_in"],
+      "dtcFamilies": ["misfire"],
+      "fallback": false
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "MISFIRE_PRESENT",
+          "evidenceType": "symptom",
+          "symptomGroup": "misfire_idle",
+          "prompt": "Are you noticing misfire-like shaking or stumbling at idle?"
+        },
+        {
+          "slotId": "HESITATION_ON_ACCEL",
+          "evidenceType": "symptom",
+          "symptomGroup": "hesitation_accel",
+          "prompt": "Do you feel hesitation when you press the accelerator?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "NO_ROUGH_RUNNING",
+          "evidenceType": "symptom",
+          "symptomGroup": "rough_idle",
+          "prompt": "Does the engine feel generally smooth at idle?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "MISFIRE_PATTERN_TYPE",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "misfire.cylinder_specific",
+          "prompt": "If misfire is present, does it seem tied to one cylinder or feel random?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Combustion instability consistent with ignition issues",
+      "shortExplanation": "Ignition problems can disrupt combustion, which may show up as misfire-like roughness or hesitation under certain operating conditions.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_INJECTOR_FAULT",
+    "causeCluster": "injector_fault",
+    "mechanism": "insufficient_fuel_delivery",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_FUEL_INJ_003", "A8_FUEL_INJ_009"],
+    "activationCriteria": {
+      "symptomGroups": ["misfire_under_load", "lack_of_power", "hesitation_accel"],
+      "operatingStates": ["heavy_load", "accel_tip_in", "wide_open_throttle"],
+      "dtcFamilies": ["misfire", "fuel"],
+      "fallback": false
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "LACK_OF_POWER_UNDER_LOAD",
+          "evidenceType": "symptom",
+          "symptomGroup": "lack_of_power",
+          "prompt": "Do you notice reduced power, especially when accelerating or climbing hills?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "ONLY_IDLE_SYMPTOMS",
+          "evidenceType": "symptom",
+          "symptomGroup": "misfire_idle",
+          "prompt": "Are symptoms limited to idle, with normal feel under acceleration?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "MISFIRE_LOAD_DEPENDENT_PATTERN",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "misfire.load_dependent",
+          "prompt": "Do symptoms get noticeably worse under heavier acceleration or load?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Fuel delivery to a cylinder may be inconsistent",
+      "shortExplanation": "If fuel delivery is uneven, combustion can become unstable, which may be more noticeable under higher demand such as acceleration or load.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_FUEL_PUMP_LOW_PRESSURE",
+    "causeCluster": "fuel_pump_low_pressure",
+    "mechanism": "insufficient_fuel_delivery",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_FUEL_PUMP_002", "A8_FUEL_PUMP_006"],
+    "activationCriteria": {
+      "symptomGroups": ["lack_of_power", "hesitation_accel", "stall"],
+      "operatingStates": ["heavy_load", "accel_tip_in", "wide_open_throttle"],
+      "dtcFamilies": ["fuel", "lean"],
+      "fallback": true
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "POWER_DROPS_WITH_LOAD",
+          "evidenceType": "symptom",
+          "symptomGroup": "lack_of_power",
+          "prompt": "Does the vehicle feel weaker when you ask for more power (e.g., acceleration or hills)?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "NO_ACCEL_SYMPTOMS",
+          "evidenceType": "symptom",
+          "symptomGroup": "hesitation_accel",
+          "prompt": "Do you feel the vehicle accelerates normally without hesitation?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "FUEL_TRIM_PATTERN",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "fuel_trim.positive_high",
+          "prompt": "If fuel trim information exists, does it indicate the system is adding a lot of fuel?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Overall fuel delivery may be insufficient under demand",
+      "shortExplanation": "When fuel delivery cannot keep up with demand, symptoms can appear during acceleration or load as hesitation, reduced power, or even stalling.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_VACUUM_LEAK",
+    "causeCluster": "vacuum_leak",
+    "mechanism": "unmetered_air",
+    "applicabilityScope": "all",
+    "derivedFromClaims": ["A8_AIR_UM_001", "A8_AIR_UM_010"],
+    "activationCriteria": {
+      "symptomGroups": ["rough_idle", "misfire_idle", "stall"],
+      "operatingStates": ["idle", "warm_idle"],
+      "dtcFamilies": ["fuel_trim", "lean"],
+      "fallback": true
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "ROUGH_IDLE_PRESENT",
+          "evidenceType": "symptom",
+          "symptomGroup": "rough_idle",
+          "prompt": "Is the engine noticeably rough or uneven at idle?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "ONLY_UNDER_LOAD_SYMPTOMS",
+          "evidenceType": "symptom",
+          "symptomGroup": "misfire_under_load",
+          "prompt": "Are symptoms mainly under load with a normal idle?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "FUEL_TRIM_SPLIT_BANK",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "fuel_trim.split_bank",
+          "prompt": "If fuel trim information exists, is it noticeably different between banks?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Unmetered air may be affecting idle stability",
+      "shortExplanation": "If extra air enters the engine without being measured, it can disturb air-fuel balance, which may be more noticeable at idle.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_MAF_BIAS",
+    "causeCluster": "maf_bias",
+    "mechanism": "incorrect_sensor_feedback",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_SENSOR_MAF_004", "A8_SENSOR_MAF_012"],
+    "activationCriteria": {
+      "symptomGroups": ["lack_of_power", "hesitation_accel", "poor_fuel_economy", "surge_cruise"],
+      "operatingStates": ["steady_cruise", "accel_tip_in"],
+      "dtcFamilies": ["fuel_trim", "air_metering"],
+      "fallback": false
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "SURGE_AT_CRUISE",
+          "evidenceType": "symptom",
+          "symptomGroup": "surge_cruise",
+          "prompt": "Do you notice surging or hunting at steady cruising speed?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "NO_CRUISE_ISSUES",
+          "evidenceType": "symptom",
+          "symptomGroup": "surge_cruise",
+          "prompt": "Does cruising feel steady without surging?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "MAP_MAF_INCONSISTENT_WITH_LOAD",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "map_maf.inconsistent_with_load",
+          "prompt": "If airflow/load data exists, does it seem inconsistent with how the engine feels under load?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Airflow measurement may be biased",
+      "shortExplanation": "If airflow measurement is biased, fueling can be off across multiple conditions, which may show up as hesitation, surging, or reduced efficiency.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_O2_SENSOR_BIAS",
+    "causeCluster": "o2_sensor_bias",
+    "mechanism": "incorrect_sensor_feedback",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_SENSOR_O2_005", "A8_SENSOR_O2_011"],
+    "activationCriteria": {
+      "symptomGroups": ["poor_fuel_economy", "surge_cruise", "rough_idle"],
+      "operatingStates": ["steady_cruise", "warm_idle"],
+      "dtcFamilies": ["o2", "fuel_trim"],
+      "fallback": false
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "POOR_FUEL_ECONOMY",
+          "evidenceType": "symptom",
+          "symptomGroup": "poor_fuel_economy",
+          "prompt": "Have you noticed noticeably worse fuel economy than usual?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "NO_CLOSED_LOOP_SYMPTOMS",
+          "evidenceType": "operating_state",
+          "operatingState": "steady_cruise",
+          "prompt": "Do issues mostly disappear during steady cruising?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "O2_AFR_PATTERN",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "o2_afr.slow_response",
+          "prompt": "If sensor pattern info exists, does it suggest slow or abnormal O2/AFR response?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Fuel feedback sensing may be biased",
+      "shortExplanation": "If feedback sensing is biased, the system may change fueling in some conditions, which can affect drivability and efficiency.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  },
+
+  {
+    "hypothesisId": "HYP_EXHAUST_RESTRICTION",
+    "causeCluster": "exhaust_restriction",
+    "mechanism": "exhaust_backpressure",
+    "applicabilityScope": "some",
+    "derivedFromClaims": ["A8_EXH_003", "A8_EXH_008"],
+    "activationCriteria": {
+      "symptomGroups": ["lack_of_power", "hesitation_accel"],
+      "operatingStates": ["heavy_load", "wide_open_throttle"],
+      "dtcFamilies": ["catalyst", "airflow"],
+      "fallback": false
+    },
+    "evidenceModel": {
+      "supporting": [
+        {
+          "slotId": "POWER_LOSS_AT_HIGH_DEMAND",
+          "evidenceType": "symptom",
+          "symptomGroup": "lack_of_power",
+          "prompt": "Is loss of power more noticeable when you try to accelerate strongly or at higher speeds?"
+        }
+      ],
+      "conflicting": [
+        {
+          "slotId": "ONLY_IDLE_ISSUES",
+          "evidenceType": "symptom",
+          "symptomGroup": "rough_idle",
+          "prompt": "Are symptoms mostly at idle with normal power when driving?"
+        }
+      ],
+      "missingKey": [
+        {
+          "slotId": "O2_AFR_STUCK_RICH_OR_LEAN",
+          "evidenceType": "signal_pattern",
+          "signalPattern": "o2_afr.stuck_rich",
+          "prompt": "If sensor pattern info exists, does it suggest an abnormal O2/AFR pattern under load?"
+        }
+      ]
+    },
+    "language": {
+      "label": "Exhaust flow may be restricted under higher demand",
+      "shortExplanation": "If exhaust flow is restricted, the engine may struggle more as demand rises, which can present as reduced power during stronger acceleration.",
+      "disclaimer": "This is a candidate explanation, not a diagnosis."
+    }
+  }
+]
