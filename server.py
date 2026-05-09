@@ -17,7 +17,7 @@ except Exception:  # pragma: no cover
 
 
 # -----------------------------
-# Render/Cloud deployment helpers (1–4)
+# Render/Cloud deployment helpers
 # -----------------------------
 def _env_bool(name: str, default: str = "0") -> bool:
     return os.getenv(name, default).strip() == "1"
@@ -44,7 +44,7 @@ def _ensure_parent_dir(path: str) -> None:
 
 
 # -----------------------------
-# Phase 10/11A version constants
+# Phase/version constants
 # -----------------------------
 RULES_VERSION = os.getenv("OBD_RULES_VERSION", "R1–R8@2026-01-14")
 EXPLANATION_VERSION = os.getenv("OBD_EXPLANATION_VERSION", "v1")
@@ -83,15 +83,19 @@ HOST = os.getenv("OBD_HOST", "0.0.0.0")
 # -----------------------------
 app = FastAPI(title="OBD Agent Backend", version="1.0.0")
 
-# (2) CORS for Flutter app testing
+# CORS for Flutter app testing
 # Set OBD_CORS_ORIGINS="*" or comma-separated list like:
 # OBD_CORS_ORIGINS="http://localhost:5173,http://10.0.2.2:8000"
 cors_env = os.getenv("OBD_CORS_ORIGINS", "*").strip()
 cors_origins = ["*"] if cors_env == "*" else [o.strip() for o in cors_env.split(",") if o.strip()]
+
+# If origins is "*", do NOT allow_credentials=True (browser CORS will reject it).
+allow_credentials = False if cors_env == "*" else True
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_credentials=True,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -535,7 +539,14 @@ def _extract_diag_snapshot_from_trace_event(event: Dict[str, Any]) -> Optional[D
         if confidence not in ("Low", "Medium", "High"):
             confidence = None
 
-        return {"runId": run_id, "ts": ts, "severity": severity, "urgency": urgency, "confidence": confidence, "codes": codes}
+        return {
+            "runId": run_id,
+            "ts": ts,
+            "severity": severity,
+            "urgency": urgency,
+            "confidence": confidence,
+            "codes": codes,
+        }
     except Exception:
         return None
 
@@ -993,7 +1004,14 @@ def _build_hypotheses(req: AnalyzeRequest, domains: List[str]) -> Tuple[List[Hyp
 
     if _should_rank(req):
         ranked = _rank_hypotheses(req, hyps, domains)
-        internal_ranking = [{"hypothesisId": h.hypothesisId, "score": float(h.score) if h.score is not None else None, "rankReason": h.rankReason} for h in ranked]
+        internal_ranking = [
+            {
+                "hypothesisId": h.hypothesisId,
+                "score": float(h.score) if h.score is not None else None,
+                "rankReason": h.rankReason,
+            }
+            for h in ranked
+        ]
 
         if not EXPOSE_HYPOTHESIS_RANKING:
             for h in ranked:
@@ -1088,7 +1106,6 @@ def _try_llm_summary(req: AnalyzeRequest) -> Tuple[str, List[str]]:
         return "", []
 
     try:
-        # IMPORTANT: do not mutate env vars inside request handler
         client = OpenAI(api_key=api_key)  # type: ignore[call-arg]
 
         user_prompt = LLM_USER_PROMPT_TEMPLATE.format(
@@ -1280,7 +1297,7 @@ def _baseline_diagnosis(req: AnalyzeRequest) -> Tuple[ApiDiagnosticResult, Dict[
 
 
 # -----------------------------
-# Health endpoints (1)
+# Health endpoints (for Render warmup)
 # -----------------------------
 @app.get("/")
 def root() -> Dict[str, Any]:
@@ -1293,8 +1310,15 @@ def root() -> Dict[str, Any]:
     }
 
 
+@app.get("/health")
+def health() -> Dict[str, Any]:
+    # canonical warmup endpoint for the mobile app
+    return {"ok": True}
+
+
 @app.get("/healthz")
 def healthz() -> Dict[str, Any]:
+    # optional: friendly to platform health checks
     return {"status": "ok"}
 
 
@@ -1383,9 +1407,6 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     _append_trace(trace_event)
     return resp
 
-@app.get("/health")
-def health():
-    return {"ok": True}
 
 @app.get("/trace/recent")
 def trace_recent(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
@@ -1398,11 +1419,16 @@ def trace_recent(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]
 
 
 # -----------------------------
-# Local dev entrypoint (4)
+# Local dev entrypoint
 # Render will run uvicorn via its Start Command;
 # this helps when you run: python server.py
 # -----------------------------
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("server:app", host=HOST, port=PORT, log_level=os.getenv("OBD_LOG_LEVEL", "info"))
+    uvicorn.run(
+        "server:app",
+        host=HOST,
+        port=PORT,
+        log_level=os.getenv("OBD_LOG_LEVEL", "info"),
+    )
